@@ -42,10 +42,10 @@
 
 LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 
-#define W 160
-#define H 68
+#define SCR_W 160
+#define SCR_H 68
 #define FMT LV_COLOR_FORMAT_L8 /* smallest format lv_draw_sw_rotate handles */
-#define BUF_SIZE LV_CANVAS_BUF_SIZE(W, H, LV_COLOR_FORMAT_GET_BPP(FMT), LV_DRAW_BUF_STRIDE_ALIGN)
+#define BUF_SIZE LV_CANVAS_BUF_SIZE(SCR_W, SCR_H, LV_COLOR_FORMAT_GET_BPP(FMT), LV_DRAW_BUF_STRIDE_ALIGN)
 
 #define BG lv_color_white()
 #define FG lv_color_black()
@@ -144,18 +144,18 @@ static void redraw(void) {
     draw_rect(&layer, 134, 5, (st.battery * 21 + 50) / 100, 7, FG);
     draw_rect(&layer, 157, 6, 3, 5, FG);
 
-    draw_rect(&layer, 0, 17, W, 1, FG);
+    draw_rect(&layer, 0, 17, SCR_W, 1, FG);
 
     /* Mode, big, then the code set under it. */
-    draw_text(&layer, 1, 19, W - 2, &lv_font_montserrat_28, LV_TEXT_ALIGN_LEFT, mode_name());
-    draw_text(&layer, 1, 51, W - 2, &lv_font_montserrat_14, LV_TEXT_ALIGN_LEFT, set_name());
+    draw_text(&layer, 1, 19, SCR_W - 2, &lv_font_montserrat_28, LV_TEXT_ALIGN_LEFT, mode_name());
+    draw_text(&layer, 1, 51, SCR_W - 2, &lv_font_montserrat_14, LV_TEXT_ALIGN_LEFT, set_name());
 
     lv_canvas_finish_layer(canvas, &layer);
 
 #if IS_ENABLED(CONFIG_TVREMOTE_SCREEN_FLIP)
-    uint32_t stride = lv_draw_buf_width_to_stride(W, FMT);
+    uint32_t stride = lv_draw_buf_width_to_stride(SCR_W, FMT);
     memcpy(cbuf_copy, cbuf, sizeof(cbuf_copy));
-    lv_draw_sw_rotate(cbuf_copy, cbuf, W, H, stride, stride, LV_DISPLAY_ROTATION_180, FMT);
+    lv_draw_sw_rotate(cbuf_copy, cbuf, SCR_W, SCR_H, stride, stride, LV_DISPLAY_ROTATION_180, FMT);
     lv_obj_invalidate(canvas);
 #endif
 }
@@ -246,7 +246,7 @@ lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_set_style_bg_color(screen, BG, 0);
 
     canvas = lv_canvas_create(screen);
-    lv_canvas_set_buffer(canvas, cbuf, W, H, FMT);
+    lv_canvas_set_buffer(canvas, cbuf, SCR_W, SCR_H, FMT);
     lv_obj_align(canvas, LV_ALIGN_TOP_LEFT, 0, 0);
 
     tvscreen_battery_init();
