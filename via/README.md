@@ -27,3 +27,10 @@ VIA uses QMK keycodes. These translate both ways: letters and other keys, keys h
 Anything else (the configurator's macros, mouse scroll, RGB, two-handed modifier combinations) shows as **ZMK**. Leaving a key on ZMK keeps it, and choosing ZMK for a key changes nothing. Set those keys in the configurator instead.
 
 VIA's **Test Matrix** (key tester) lights up keys as you press them while the pad is unlocked. While it is locked every key reads as up, so no other program can read keystrokes through VIA.
+
+## The TV remote
+
+The `tvremote` shield has VIA too (USB id 1209:0002, `config/tvremote.conf`). Load `tvremote.json` in VIA's Design tab
+instead of `macropad.json`; it is generated from the shield's overlay by `python via/make_tvremote_json.py` (re-run it
+if the layout changes). Unlock with SELECT VIDEO, then SET UP. Under **Custom**: SELECT DVD / VIDEO and every IR
+function (`IR Vol+`, ...), sent from the code set the switch position uses.
