@@ -13,6 +13,7 @@
  *   slots | slot <n> | get <n> | clear <n>
  *   begin <n> <name> | code <fn> <proto> <addr> <cmd> [button name] | commit | abort
  *   logo <n> <2720 hex digits>|clear (picture shown when idle) | logos
+ *   rawbegin <fn> <kHz> <us,us,...> <count> [button name] | rawdata <hex> (raw codes, packed: see ir_raw.c)
  * Events: "mode <tv|dvd|video> <slot|->" when the mode changes and
  *         "active <n>" when the active slot changes on the remote.
  *
@@ -281,7 +282,11 @@ static bool mode_uses_ir(void) { return strcmp(mode_name(), "video") != 0; }
 /* ---- the slot being written (begin ... commit) ---- */
 
 static struct ir_set staged;
+static struct ir_raw_set staged_raw;
 static int staged_slot = -1;
+/* The raw code being filled by rawdata lines. */
+static uint8_t *raw_fill;
+static size_t raw_fill_left;
 
 static void refresh_screen(void) {
 #if IS_ENABLED(CONFIG_TVREMOTE_SCREEN)
@@ -469,6 +474,8 @@ static void handle(char *rest) {
         memset(&empty, 0, sizeof(empty));
         snprintf(empty.name, sizeof(empty.name), "Slot %d", n);
         ir_set_put(n, &empty);
+        ir_raw_clear(&staged_raw);
+        ir_raw_put(n, &staged_raw);
         refresh_screen();
         sendf("ok clear %d", n);
         return;
@@ -484,6 +491,9 @@ static void handle(char *rest) {
             rest++;
         }
         memset(&staged, 0, sizeof(staged));
+        ir_raw_clear(&staged_raw);
+        raw_fill = NULL;
+        raw_fill_left = 0;
         strncpy(staged.name, *rest ? rest : "Unnamed", sizeof(staged.name) - 1);
         staged_slot = n;
         send_line("ok begin");
@@ -526,7 +536,71 @@ static void handle(char *rest) {
     }
 
     if (!strcmp(verb, "rawcode")) {
-        send_line("err not supported yet");
+        send_line("err use rawbegin / rawdata");
+        return;
+    }
+
+    /* rawbegin <fn> <kHz> <us,us,...> <count> [name]: a raw code's duration table; then rawdata lines carry
+     * (count + 1) / 2 bytes of 4-bit table indices, high nibble first. */
+    if (!strcmp(verb, "rawbegin")) {
+        if (staged_slot < 0) {
+            send_line("err no begin");
+            return;
+        }
+        int fn, khz, count;
+        char *fs = word(&rest), *ks = word(&rest), *ts = word(&rest), *cs = word(&rest);
+        if (!fs || !ks || !ts || !cs || !parse_int(fs, 0, IR_FN_COUNT - 1, &fn) || !parse_int(ks, 20, 60, &khz) ||
+            !parse_int(cs, 1, IR_RAW_MAX, &count)) {
+            send_line("err usage: rawbegin <fn> <kHz> <us,us,...> <count> [name]");
+            return;
+        }
+        uint16_t table[IR_RAW_TABLE_MAX];
+        int ntab = 0;
+        for (char *t = strtok(ts, ","); t; t = strtok(NULL, ",")) {
+            int us;
+            if (ntab == IR_RAW_TABLE_MAX || !parse_int(t, 1, 65535, &us)) {
+                send_line("err bad table");
+                return;
+            }
+            table[ntab++] = us;
+        }
+        raw_fill = ir_raw_add(&staged_raw, fn, khz, table, ntab, count);
+        if (!raw_fill) {
+            raw_fill_left = 0;
+            send_line("err full");
+            return;
+        }
+        raw_fill_left = ir_raw_data_size(&staged_raw, fn);
+        staged.codes[fn] = (struct ir_code){.proto = IR_PROTO_STORED_RAW};
+        while (*rest == ' ') {
+            rest++;
+        }
+        strncpy(staged.fn_names[fn], rest, IR_FN_NAME_LEN - 1);
+        staged.fn_names[fn][IR_FN_NAME_LEN - 1] = '\0';
+        sendf("ok rawbegin %d %u", fn, (unsigned)raw_fill_left);
+        return;
+    }
+
+    if (!strcmp(verb, "rawdata")) {
+        char *hex = word(&rest);
+        size_t n = hex ? strlen(hex) : 0;
+        if (!raw_fill || n == 0 || n % 2 || n / 2 > raw_fill_left) {
+            send_line("err bad rawdata");
+            return;
+        }
+        for (size_t i = 0; i < n; i += 2) {
+            char pair[3] = {hex[i], hex[i + 1], 0};
+            if (!isxdigit((unsigned char)pair[0]) || !isxdigit((unsigned char)pair[1])) {
+                send_line("err bad rawdata");
+                return;
+            }
+            *raw_fill++ = (uint8_t)strtoul(pair, NULL, 16);
+        }
+        raw_fill_left -= n / 2;
+        if (!raw_fill_left) {
+            raw_fill = NULL;
+        }
+        sendf("ok rawdata %u", (unsigned)raw_fill_left);
         return;
     }
 
@@ -535,9 +609,13 @@ static void handle(char *rest) {
             send_line("err no begin");
             return;
         }
+        if (raw_fill_left) {
+            send_line("err rawdata missing");
+            return;
+        }
         int n = staged_slot;
         staged_slot = -1;
-        if (ir_set_put(n, &staged)) {
+        if (ir_raw_put(n, &staged_raw) || ir_set_put(n, &staged)) {
             send_line("err save failed");
             return;
         }

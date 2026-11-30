@@ -157,6 +157,15 @@ config MACROPAD_IR_SLOTS
     range 1 8
     default 4
 
+config MACROPAD_IR_RAW_POOL
+    int "Bytes per code set for raw (recorded) IR codes"
+    depends on MACROPAD_IR
+    range 256 3600
+    default 3072
+    help
+      Packed raw codes (src/ir/ir_raw.c): about 180 bytes for a long air-conditioner frame. Kept in RAM and
+      in settings; one settings value per slot, so it must stay under the flash page size.
+
 config MACROPAD_IR_MAX_PERIODS
     int "Longest IR burst, in carrier periods"
     default 6144

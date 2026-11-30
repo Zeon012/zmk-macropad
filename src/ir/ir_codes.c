@@ -96,11 +96,21 @@ static uint8_t held = 0xff;
 static void repeat_handler(struct k_work *work);
 static K_WORK_DELAYABLE_DEFINE(repeat_work, repeat_handler);
 
+/* Sends function f from the set in use: a protocol code, or a raw recording (ir_raw.c). */
+static void send_function(uint8_t f, bool repeat) {
+    const struct ir_code *code = &in_use()->codes[f];
+    if (code->proto == IR_PROTO_STORED_RAW) {
+        ir_raw_send(ir_used_slot(), f);
+    } else {
+        ir_tx_send(code, repeat);
+    }
+}
+
 static void repeat_handler(struct k_work *work) {
     if (held >= IR_FN_COUNT) {
         return;
     }
-    ir_tx_send(&in_use()->codes[held], true);
+    send_function(held, true);
     k_work_reschedule(&repeat_work, K_MSEC(CONFIG_MACROPAD_IR_REPEAT_MS));
 }
 
@@ -108,7 +118,7 @@ void ir_function_pressed(uint8_t f) {
     if (f >= IR_FN_COUNT) {
         return;
     }
-    ir_tx_send(&in_use()->codes[f], false);
+    send_function(f, false);
     if (repeatable(f)) {
         held = f;
         k_work_reschedule(&repeat_work, K_MSEC(CONFIG_MACROPAD_IR_REPEAT_DELAY_MS));

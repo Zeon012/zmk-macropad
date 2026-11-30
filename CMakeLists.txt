@@ -42,6 +42,7 @@ if(CONFIG_MACROPAD_IR)
         src/ir/ir_codes.c
         src/ir/behavior_ir.c
         src/ir/ir_logo.c
+        src/ir/ir_raw.c
     )
     if(CONFIG_MACROPAD_IR_BLE)
         target_sources(app PRIVATE src/ir/ir_ble.c)

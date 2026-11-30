@@ -57,6 +57,31 @@ void ir_function_released(uint8_t function);
 #define IR_LOGO_BYTES (IR_LOGO_W / 8 * IR_LOGO_H)
 const uint8_t *ir_logo_get(int slot);
 
+/* ir_raw.c: raw codes, packed per slot (see there). A function whose code has this proto is raw. */
+#define IR_PROTO_STORED_RAW 0x40
+#define IR_RAW_TABLE_MAX 16
+
+struct ir_raw_ref {
+    uint16_t off; /* in pool: ntab uint16 durations, then (count + 1) / 2 bytes of 4-bit indices */
+    uint16_t count;
+    uint8_t khz;
+    uint8_t ntab;
+} __packed;
+
+struct ir_raw_set {
+    struct ir_raw_ref refs[IR_FN_COUNT];
+    uint16_t used;
+    uint8_t pool[CONFIG_MACROPAD_IR_RAW_POOL];
+} __packed;
+
+void ir_raw_clear(struct ir_raw_set *set);
+/* Reserves room for one raw code; returns where its (count + 1) / 2 index bytes go, or NULL if full. */
+uint8_t *ir_raw_add(struct ir_raw_set *set, uint8_t fn, uint8_t khz, const uint16_t *table, uint8_t ntab,
+                    uint16_t count);
+size_t ir_raw_data_size(const struct ir_raw_set *set, uint8_t fn);
+int ir_raw_put(int slot, const struct ir_raw_set *set);
+int ir_raw_send(int slot, uint8_t fn);
+
 /* ir_ble.c: run one text command from APP-PROTOCOL.md; its reply lines go into out. */
 size_t ir_text_command(char *cmd, char *out, size_t cap);
 int ir_logo_put(int slot, const uint8_t *bits);
