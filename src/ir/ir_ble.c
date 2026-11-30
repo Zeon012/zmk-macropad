@@ -9,6 +9,7 @@
  *
  * Commands handled on ZMK's low-priority work queue, never in the Bluetooth thread:
  *   ping | nec <addr> <cmd> | nec32 <code> | raw <kHz> <us,us,...> | bootloader
+ *   fn <n> (send function n from the code set in use) | select <dvd|video> (the SELECT buttons)
  *   slots | slot <n> | get <n> | clear <n>
  *   begin <n> <name> | code <fn> <proto> <addr> <cmd> | commit | abort
  * Events: "mode <tv|dvd|video> <slot|->" when the mode changes and
@@ -357,6 +358,40 @@ static void handle(char *rest) {
         sendf("ok raw %d", (int)n);
         return;
     }
+
+    if (!strcmp(verb, "fn")) {
+        int f;
+        if (!parse_int(word(&rest), 0, IR_FN_COUNT - 1, &f)) {
+            send_line("err usage: fn <0-47>");
+            return;
+        }
+        const struct ir_set *set = ir_set_get(ir_used_slot());
+        if (set->codes[f].proto == IR_PROTO_NONE) {
+            sendf("err no code for fn %d in slot %d", f, ir_used_slot());
+            return;
+        }
+        ir_function_pressed(f);
+        ir_function_released(f);
+        sendf("ok fn %d", f);
+        return;
+    }
+
+#if IS_ENABLED(CONFIG_TVREMOTE_MODE_SWITCH)
+    if (!strcmp(verb, "select")) {
+        extern void tvremote_select(uint8_t value);
+        char *w = word(&rest);
+        if (w && !strcasecmp(w, "dvd")) {
+            tvremote_select(0);
+        } else if (w && !strcasecmp(w, "video")) {
+            tvremote_select(1);
+        } else {
+            send_line("err usage: select <dvd|video>");
+            return;
+        }
+        sendf("ok select %s", w);
+        return;
+    }
+#endif
 
     if (!strcmp(verb, "learn")) {
         send_line("err not supported");

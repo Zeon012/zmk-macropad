@@ -131,6 +131,16 @@ static int tvremote_mode_init(void) {
 
 SYS_INIT(tvremote_mode_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 
+/* Also called by the phone app link (ir_ble.c: "select dvd|video"). */
+void tvremote_select(uint8_t value) {
+    value = value == TVSEL_VIDEO ? TVSEL_VIDEO : TVSEL_DVD;
+    if (value != selected) {
+        selected = value;
+        settings_save_one("tvremote/select", &selected, sizeof(selected));
+        update();
+    }
+}
+
 /* &tvsel TVSEL_DVD / TVSEL_VIDEO: the SELECT buttons. They work in either
  * switch position; in TV the choice waits until the switch moves. */
 
@@ -138,12 +148,7 @@ SYS_INIT(tvremote_mode_init, APPLICATION, CONFIG_APPLICATION_INIT_PRIORITY);
 
 static int tvsel_pressed(struct zmk_behavior_binding *binding,
                          struct zmk_behavior_binding_event event) {
-    uint8_t value = binding->param1 == TVSEL_VIDEO ? TVSEL_VIDEO : TVSEL_DVD;
-    if (value != selected) {
-        selected = value;
-        settings_save_one("tvremote/select", &selected, sizeof(selected));
-        update();
-    }
+    tvremote_select(binding->param1);
     return ZMK_BEHAVIOR_OPAQUE;
 }
 
