@@ -12,5 +12,4 @@ include:
   - board: nice_nano//zmk
     shield: tvremote_finder
     snippet: zmk-usb-logging
-    cmake-args: -DCONFIG_ZMK_KSCAN_LOG_LEVEL_DBG=y
     artifact-name: tvremote_finder_log
