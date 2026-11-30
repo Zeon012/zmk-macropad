@@ -3,7 +3,8 @@
  * ZMK behavior bindings. Covered: plain keys, keys with modifiers, media and
  * system keys, layer keys (momentary, toggle, to), VIA macros, bootloader and
  * reset, and the macropad's Bluetooth/output/unlock/off keys as VIA custom
- * keycodes. Anything else shows in VIA as "ZMK" and is left alone.
+ * keycodes; on the TV remote also SELECT DVD/VIDEO and the IR functions.
+ * Anything else shows in VIA as "ZMK" and is left alone.
  *
  * SPDX-License-Identifier: MIT
  */
@@ -21,6 +22,13 @@
 #include <zmk/keymap.h>
 
 #include "via.h"
+
+#if IS_ENABLED(CONFIG_MACROPAD_IR)
+#include <dt-bindings/zmk/ir.h>
+#endif
+#if IS_ENABLED(CONFIG_TVREMOTE_MODE_SWITCH)
+#include <dt-bindings/zmk/tvremote.h>
+#endif
 
 /* QMK keycode ranges (quantum/keycodes.h, keycodes version 0.0.9). */
 #define QK_BASIC_MAX 0x00FF
@@ -49,6 +57,10 @@ enum via_custom {
     VIA_CUSTOM_STUDIO_UNLOCK,
     VIA_CUSTOM_ZMK_OTHER,
     VIA_CUSTOM_BT_OFF,
+    /* TV remote (via/tvremote.json): the SELECT buttons, then one per IR function (ir.h order). */
+    VIA_CUSTOM_TVSEL_DVD,
+    VIA_CUSTOM_TVSEL_VIDEO,
+    VIA_CUSTOM_IR_FIRST,
 };
 
 /* QMK basic keycodes 0xA5-0xBE stand for system and consumer usages. */
@@ -200,6 +212,16 @@ uint16_t via_keycode_from_binding(const struct zmk_behavior_binding *binding) {
     if (named(binding, "bt_off")) {
         return QK_KB + VIA_CUSTOM_BT_OFF;
     }
+#if IS_ENABLED(CONFIG_TVREMOTE_MODE_SWITCH)
+    if (named(binding, "tvsel") && binding->param1 <= TVSEL_VIDEO) {
+        return QK_KB + VIA_CUSTOM_TVSEL_DVD + binding->param1;
+    }
+#endif
+#if IS_ENABLED(CONFIG_MACROPAD_IR)
+    if (named(binding, "ir") && binding->param1 < IR_FN_COUNT) {
+        return QK_KB + VIA_CUSTOM_IR_FIRST + binding->param1;
+    }
+#endif
     return VIA_KC_ZMK_OTHER;
 }
 
@@ -270,7 +292,17 @@ bool via_keycode_to_binding(uint16_t keycode, struct zmk_behavior_binding *out) 
     case QK_KB + VIA_CUSTOM_BT_OFF:
         /* The keymap's bt_off macro; false on keymaps without it. */
         return via_make_binding("bt_off", 0, 0, out);
+#if IS_ENABLED(CONFIG_TVREMOTE_MODE_SWITCH)
+    case QK_KB + VIA_CUSTOM_TVSEL_DVD:
+    case QK_KB + VIA_CUSTOM_TVSEL_VIDEO:
+        return via_make_binding("tvsel", keycode - QK_KB - VIA_CUSTOM_TVSEL_DVD, 0, out);
+#endif
     default:
+#if IS_ENABLED(CONFIG_MACROPAD_IR)
+        if (keycode >= QK_KB + VIA_CUSTOM_IR_FIRST && keycode < QK_KB + VIA_CUSTOM_IR_FIRST + IR_FN_COUNT) {
+            return via_make_binding("ir", keycode - QK_KB - VIA_CUSTOM_IR_FIRST, 0, out);
+        }
+#endif
         return false;
     }
 }

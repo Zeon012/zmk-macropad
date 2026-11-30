@@ -1,0 +1,757 @@
+{
+  "name": "TV Remote (ZMK)",
+  "vendorId": "0x1209",
+  "productId": "0x0002",
+  "matrix": {
+    "rows": 8,
+    "cols": 7
+  },
+  "customKeycodes": [
+    {
+      "name": "BT 1",
+      "title": "Bluetooth profile 1",
+      "shortName": "BT1"
+    },
+    {
+      "name": "BT 2",
+      "title": "Bluetooth profile 2",
+      "shortName": "BT2"
+    },
+    {
+      "name": "BT 3",
+      "title": "Bluetooth profile 3",
+      "shortName": "BT3"
+    },
+    {
+      "name": "BT Clear",
+      "title": "Forget the selected Bluetooth profile's host",
+      "shortName": "BTClr"
+    },
+    {
+      "name": "USB/BT",
+      "title": "Switch between USB and Bluetooth output",
+      "shortName": "Out"
+    },
+    {
+      "name": "Unlock",
+      "title": "Unlock ZMK Studio (and VIA editing)",
+      "shortName": "Unlck"
+    },
+    {
+      "name": "ZMK",
+      "title": "A ZMK binding VIA cannot show; choosing it changes nothing",
+      "shortName": "ZMK"
+    },
+    {
+      "name": "BT Off",
+      "title": "Bluetooth off: switch to spare profile 2 and drop the PC (Fn + BT 1 reconnects)",
+      "shortName": "BTOff"
+    },
+    {
+      "name": "DVD",
+      "title": "SELECT DVD: infrared, code set 1",
+      "shortName": "DVD"
+    },
+    {
+      "name": "VIDEO",
+      "title": "SELECT VIDEO: Bluetooth keyboard",
+      "shortName": "VIDEO"
+    },
+    {
+      "name": "IR Power",
+      "title": "Infrared: Power (from the code set in use)",
+      "shortName": "IRPower"
+    },
+    {
+      "name": "IR Vol+",
+      "title": "Infrared: Volume up (from the code set in use)",
+      "shortName": "IRVol+"
+    },
+    {
+      "name": "IR Vol-",
+      "title": "Infrared: Volume down (from the code set in use)",
+      "shortName": "IRVol-"
+    },
+    {
+      "name": "IR Mute",
+      "title": "Infrared: Mute (from the code set in use)",
+      "shortName": "IRMute"
+    },
+    {
+      "name": "IR Ch+",
+      "title": "Infrared: Channel up (from the code set in use)",
+      "shortName": "IRCh+"
+    },
+    {
+      "name": "IR Ch-",
+      "title": "Infrared: Channel down (from the code set in use)",
+      "shortName": "IRCh-"
+    },
+    {
+      "name": "IR 0",
+      "title": "Infrared: Digit 0 (from the code set in use)",
+      "shortName": "IR0"
+    },
+    {
+      "name": "IR 1",
+      "title": "Infrared: Digit 1 (from the code set in use)",
+      "shortName": "IR1"
+    },
+    {
+      "name": "IR 2",
+      "title": "Infrared: Digit 2 (from the code set in use)",
+      "shortName": "IR2"
+    },
+    {
+      "name": "IR 3",
+      "title": "Infrared: Digit 3 (from the code set in use)",
+      "shortName": "IR3"
+    },
+    {
+      "name": "IR 4",
+      "title": "Infrared: Digit 4 (from the code set in use)",
+      "shortName": "IR4"
+    },
+    {
+      "name": "IR 5",
+      "title": "Infrared: Digit 5 (from the code set in use)",
+      "shortName": "IR5"
+    },
+    {
+      "name": "IR 6",
+      "title": "Infrared: Digit 6 (from the code set in use)",
+      "shortName": "IR6"
+    },
+    {
+      "name": "IR 7",
+      "title": "Infrared: Digit 7 (from the code set in use)",
+      "shortName": "IR7"
+    },
+    {
+      "name": "IR 8",
+      "title": "Infrared: Digit 8 (from the code set in use)",
+      "shortName": "IR8"
+    },
+    {
+      "name": "IR 9",
+      "title": "Infrared: Digit 9 (from the code set in use)",
+      "shortName": "IR9"
+    },
+    {
+      "name": "IR Up",
+      "title": "Infrared: Up (from the code set in use)",
+      "shortName": "IRUp"
+    },
+    {
+      "name": "IR Down",
+      "title": "Infrared: Down (from the code set in use)",
+      "shortName": "IRDown"
+    },
+    {
+      "name": "IR Left",
+      "title": "Infrared: Left (from the code set in use)",
+      "shortName": "IRLeft"
+    },
+    {
+      "name": "IR Right",
+      "title": "Infrared: Right (from the code set in use)",
+      "shortName": "IRRight"
+    },
+    {
+      "name": "IR OK",
+      "title": "Infrared: OK (from the code set in use)",
+      "shortName": "IROK"
+    },
+    {
+      "name": "IR Menu",
+      "title": "Infrared: Menu (from the code set in use)",
+      "shortName": "IRMenu"
+    },
+    {
+      "name": "IR Back",
+      "title": "Infrared: Back (from the code set in use)",
+      "shortName": "IRBack"
+    },
+    {
+      "name": "IR Home",
+      "title": "Infrared: Home (from the code set in use)",
+      "shortName": "IRHome"
+    },
+    {
+      "name": "IR Exit",
+      "title": "Infrared: Exit (from the code set in use)",
+      "shortName": "IRExit"
+    },
+    {
+      "name": "IR Info",
+      "title": "Infrared: Info (from the code set in use)",
+      "shortName": "IRInfo"
+    },
+    {
+      "name": "IR Input",
+      "title": "Infrared: Input (from the code set in use)",
+      "shortName": "IRInput"
+    },
+    {
+      "name": "IR Guide",
+      "title": "Infrared: Guide (from the code set in use)",
+      "shortName": "IRGuide"
+    },
+    {
+      "name": "IR Play",
+      "title": "Infrared: Play (from the code set in use)",
+      "shortName": "IRPlay"
+    },
+    {
+      "name": "IR Pause",
+      "title": "Infrared: Pause (from the code set in use)",
+      "shortName": "IRPause"
+    },
+    {
+      "name": "IR Stop",
+      "title": "Infrared: Stop (from the code set in use)",
+      "shortName": "IRStop"
+    },
+    {
+      "name": "IR FF",
+      "title": "Infrared: Fast forward (from the code set in use)",
+      "shortName": "IRFF"
+    },
+    {
+      "name": "IR Rew",
+      "title": "Infrared: Rewind (from the code set in use)",
+      "shortName": "IRRew"
+    },
+    {
+      "name": "IR Next",
+      "title": "Infrared: Next (from the code set in use)",
+      "shortName": "IRNext"
+    },
+    {
+      "name": "IR Prev",
+      "title": "Infrared: Previous (from the code set in use)",
+      "shortName": "IRPrev"
+    },
+    {
+      "name": "IR Rec",
+      "title": "Infrared: Record (from the code set in use)",
+      "shortName": "IRRec"
+    },
+    {
+      "name": "IR Red",
+      "title": "Infrared: Red (from the code set in use)",
+      "shortName": "IRRed"
+    },
+    {
+      "name": "IR Green",
+      "title": "Infrared: Green (from the code set in use)",
+      "shortName": "IRGreen"
+    },
+    {
+      "name": "IR Yellow",
+      "title": "Infrared: Yellow (from the code set in use)",
+      "shortName": "IRYellow"
+    },
+    {
+      "name": "IR Blue",
+      "title": "Infrared: Blue (from the code set in use)",
+      "shortName": "IRBlue"
+    },
+    {
+      "name": "IR Subs",
+      "title": "Infrared: Subtitles (from the code set in use)",
+      "shortName": "IRSubs"
+    },
+    {
+      "name": "IR Audio",
+      "title": "Infrared: Audio (from the code set in use)",
+      "shortName": "IRAudio"
+    },
+    {
+      "name": "IR Eject",
+      "title": "Infrared: Eject (from the code set in use)",
+      "shortName": "IREject"
+    },
+    {
+      "name": "IR Sleep",
+      "title": "Infrared: Sleep (from the code set in use)",
+      "shortName": "IRSleep"
+    },
+    {
+      "name": "IR Temp+",
+      "title": "Infrared: Temperature up (from the code set in use)",
+      "shortName": "IRTemp+"
+    },
+    {
+      "name": "IR Temp-",
+      "title": "Infrared: Temperature down (from the code set in use)",
+      "shortName": "IRTemp-"
+    },
+    {
+      "name": "IR Mode",
+      "title": "Infrared: Mode (from the code set in use)",
+      "shortName": "IRMode"
+    },
+    {
+      "name": "IR Fan",
+      "title": "Infrared: Fan (from the code set in use)",
+      "shortName": "IRFan"
+    }
+  ],
+  "menus": [],
+  "keycodes": [],
+  "layouts": {
+    "keymap": [
+      [
+        {
+          "x": 0.6,
+          "y": 0.28,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "0,2"
+      ],
+      [
+        {
+          "x": 3.2,
+          "y": -0.96,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "0,5"
+      ],
+      [
+        {
+          "x": 0.38,
+          "y": 0.45,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "0,1"
+      ],
+      [
+        {
+          "x": 1.39,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "0,3"
+      ],
+      [
+        {
+          "x": 2.38,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "0,4"
+      ],
+      [
+        {
+          "x": 3.38,
+          "y": -0.99,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "0,6"
+      ],
+      [
+        {
+          "x": 0.36,
+          "y": -0.05,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "0,0"
+      ],
+      [
+        {
+          "x": 1.36,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "1,2"
+      ],
+      [
+        {
+          "x": 2.36,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "1,4"
+      ],
+      [
+        {
+          "x": 3.37,
+          "y": -0.99,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "1,6"
+      ],
+      [
+        {
+          "x": 0.35,
+          "y": -0.05,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "1,0"
+      ],
+      [
+        {
+          "x": 1.35,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "1,1"
+      ],
+      [
+        {
+          "x": 2.35,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "1,3"
+      ],
+      [
+        {
+          "x": 3.35,
+          "y": -0.99,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "1,5"
+      ],
+      [
+        {
+          "x": 0.34,
+          "y": -0.05,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "2,1"
+      ],
+      [
+        {
+          "x": 1.35,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "2,3"
+      ],
+      [
+        {
+          "x": 2.34,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "2,5"
+      ],
+      [
+        {
+          "x": 3.35,
+          "y": -0.99,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "2,6"
+      ],
+      [
+        {
+          "x": 0.33,
+          "y": -0.05,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "2,0"
+      ],
+      [
+        {
+          "x": 1.32,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "2,2"
+      ],
+      [
+        {
+          "x": 2.32,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "2,4"
+      ],
+      [
+        {
+          "x": 3.33,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "3,6"
+      ],
+      [
+        {
+          "x": 0.31,
+          "y": -0.06,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "3,1"
+      ],
+      [
+        {
+          "x": 1.31,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "3,3"
+      ],
+      [
+        {
+          "x": 2.3,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "3,4"
+      ],
+      [
+        {
+          "x": 3.31,
+          "y": -0.99,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "3,5"
+      ],
+      [
+        {
+          "x": 0.3,
+          "y": -0.05,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "3,0"
+      ],
+      [
+        {
+          "x": 1.3,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "3,2"
+      ],
+      [
+        {
+          "x": 2.29,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "4,4"
+      ],
+      [
+        {
+          "x": 3.29,
+          "y": -0.99,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "4,6"
+      ],
+      [
+        {
+          "x": 0.28,
+          "y": -0.05,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "4,1"
+      ],
+      [
+        {
+          "x": 1.29,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "4,2"
+      ],
+      [
+        {
+          "x": 2.28,
+          "y": -0.98,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "4,3"
+      ],
+      [
+        {
+          "x": 3.28,
+          "y": -0.99,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "4,5"
+      ],
+      [
+        {
+          "x": 0.26,
+          "y": -0.02,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "4,0"
+      ],
+      [
+        {
+          "x": 1.27,
+          "y": -0.97,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "5,1"
+      ],
+      [
+        {
+          "x": 2.26,
+          "y": -0.97,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "5,4"
+      ],
+      [
+        {
+          "x": 3.27,
+          "y": -0.99,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "5,6"
+      ],
+      [
+        {
+          "x": 0.45,
+          "y": 0.36,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "5,0"
+      ],
+      [
+        {
+          "x": 1.75,
+          "y": -0.97,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "5,3"
+      ],
+      [
+        {
+          "x": 3.04,
+          "y": -0.99,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "5,5"
+      ],
+      [
+        {
+          "x": 1.74,
+          "y": 0.16,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "5,2"
+      ],
+      [
+        {
+          "x": 0.58,
+          "y": 0.12,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "6,1"
+      ],
+      [
+        {
+          "x": 1.73,
+          "y": -1.0,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "6,4"
+      ],
+      [
+        {
+          "x": 2.85,
+          "y": -0.96,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "6,5"
+      ],
+      [
+        {
+          "x": 1.7,
+          "y": 0.12,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "6,3"
+      ],
+      [
+        {
+          "x": 0.12,
+          "y": -0.71,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "6,0"
+      ],
+      [
+        {
+          "x": 3.28,
+          "y": -0.95,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "6,6"
+      ],
+      [
+        {
+          "x": 1.09,
+          "y": -0.47,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "6,2"
+      ],
+      [
+        {
+          "x": 2.29,
+          "y": -0.97,
+          "w": 0.8,
+          "h": 0.8
+        },
+        "7,0"
+      ]
+    ]
+  }
+}

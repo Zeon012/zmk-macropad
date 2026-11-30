@@ -23,6 +23,7 @@
 #include <string.h>
 
 #include <zephyr/devicetree.h>
+#include <zephyr/init.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/atomic.h>
@@ -92,7 +93,17 @@ struct queued_report {
     void *conn;
 };
 
-K_MSGQ_DEFINE(report_queue, sizeof(struct queued_report), 4, 4);
+/* Set up in via_queue_init() rather than with K_MSGQ_DEFINE, whose buffer goes in a
+ * section named after this file's path: a space in the path ("macro pad") breaks local builds. */
+static char __aligned(4) report_queue_buffer[4 * sizeof(struct queued_report)];
+static struct k_msgq report_queue;
+
+static int via_queue_init(void) {
+    k_msgq_init(&report_queue, report_queue_buffer, sizeof(struct queued_report), 4);
+    return 0;
+}
+
+SYS_INIT(via_queue_init, APPLICATION, 0);
 
 static bool may_change(void) {
 #if IS_ENABLED(CONFIG_MACROPAD_VIA_REQUIRE_UNLOCK)
