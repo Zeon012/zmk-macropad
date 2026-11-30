@@ -48,3 +48,8 @@ if(CONFIG_TVREMOTE_MODE_SWITCH)
     target_include_directories(app PRIVATE include)
     target_sources(app PRIVATE src/tvremote_mode.c)
 endif()
+
+if(CONFIG_TVREMOTE_SCREEN)
+    target_include_directories(app PRIVATE include src)
+    target_sources(app PRIVATE src/tvremote_screen.c)
+endif()

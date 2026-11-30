@@ -198,3 +198,19 @@ config TVREMOTE_MODE_POLL_MS
     default 100
 
 endif
+
+config TVREMOTE_SCREEN
+    bool "TV remote: landscape nice!view status screen"
+    depends on ZMK_DISPLAY && ZMK_DISPLAY_STATUS_SCREEN_CUSTOM && !NICE_VIEW_WIDGET_STATUS
+    select LV_USE_CANVAS
+    select LV_USE_IMAGE
+    select LV_FONT_MONTSERRAT_14
+    select LV_FONT_MONTSERRAT_28
+    help
+      Replaces the stock (portrait) nice!view widget with a 160x68 landscape
+      screen: mode name, code set, output and battery. Set
+      NICE_VIEW_WIDGET_STATUS=n alongside it. See src/tvremote_screen.c.
+
+config TVREMOTE_SCREEN_FLIP
+    bool "Turn the TV remote screen 180 degrees"
+    depends on TVREMOTE_SCREEN
