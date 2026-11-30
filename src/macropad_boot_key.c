@@ -6,7 +6,7 @@
  *
  * The key is given by its kscan row and column index, or with
  * MACROPAD_BOOT_KEY_ANY any key works. The column is driven active and the row
- * reads active while the key is down (col2row).
+ * reads active while the key is down (col2row; row2col swaps the two sides).
  *
  * SPDX-License-Identifier: MIT
  */
@@ -25,17 +25,31 @@
 
 #define KSCAN DT_CHOSEN(zmk_kscan)
 
-#if IS_ENABLED(CONFIG_MACROPAD_BOOT_KEY_ANY)
-/* Any key: every column driven at once, every row read. */
-#define SPEC(node, prop, idx) GPIO_DT_SPEC_GET_BY_IDX(node, prop, idx),
-static const struct gpio_dt_spec columns[] = {DT_FOREACH_PROP_ELEM(KSCAN, col_gpios, SPEC)};
-static const struct gpio_dt_spec rows[] = {DT_FOREACH_PROP_ELEM(KSCAN, row_gpios, SPEC)};
+/* The driven side and the read side follow the matrix's diode direction:
+ * col2row drives columns and reads rows, row2col the other way round. */
+#if DT_ENUM_HAS_VALUE(KSCAN, diode_direction, row2col)
+#define DRIVE_PROP row_gpios
+#define SENSE_PROP col_gpios
+#define DRIVE_IDX CONFIG_MACROPAD_BOOT_KEY_ROW
+#define SENSE_IDX CONFIG_MACROPAD_BOOT_KEY_COL
 #else
-static const struct gpio_dt_spec columns[] = {
-    GPIO_DT_SPEC_GET_BY_IDX(KSCAN, col_gpios, CONFIG_MACROPAD_BOOT_KEY_COL)};
-static const struct gpio_dt_spec rows[] = {
-    GPIO_DT_SPEC_GET_BY_IDX(KSCAN, row_gpios, CONFIG_MACROPAD_BOOT_KEY_ROW)};
+#define DRIVE_PROP col_gpios
+#define SENSE_PROP row_gpios
+#define DRIVE_IDX CONFIG_MACROPAD_BOOT_KEY_COL
+#define SENSE_IDX CONFIG_MACROPAD_BOOT_KEY_ROW
 #endif
+
+#if IS_ENABLED(CONFIG_MACROPAD_BOOT_KEY_ANY)
+/* Any key: every driven line active at once, every sense line read. */
+#define SPEC(node, prop, idx) GPIO_DT_SPEC_GET_BY_IDX(node, prop, idx),
+static const struct gpio_dt_spec columns[] = {DT_FOREACH_PROP_ELEM(KSCAN, DRIVE_PROP, SPEC)};
+static const struct gpio_dt_spec rows[] = {DT_FOREACH_PROP_ELEM(KSCAN, SENSE_PROP, SPEC)};
+#else
+static const struct gpio_dt_spec columns[] = {GPIO_DT_SPEC_GET_BY_IDX(KSCAN, DRIVE_PROP, DRIVE_IDX)};
+static const struct gpio_dt_spec rows[] = {GPIO_DT_SPEC_GET_BY_IDX(KSCAN, SENSE_PROP, SENSE_IDX)};
+#endif
+
+/* In the code below "columns" are the driven lines and "rows" the read lines. */
 
 /* Pin flags (active level, pull, open drain) come from devicetree, so this
  * reads active-low matrices too. */
