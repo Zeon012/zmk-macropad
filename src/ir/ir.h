@@ -51,6 +51,8 @@ const struct ir_set *ir_set_get(int slot);
 /* The slot the keys send from right now: the locked one if any, else the active one. */
 int ir_used_slot(void);
 int ir_set_put(int slot, const struct ir_set *set);
+/* Back to the built-in set (slot 0 Samsung TV, slot 1 Shinco AC; others empty), forgetting the saved one. */
+int ir_reset_slot(int slot);
 void ir_function_pressed(uint8_t function);
 void ir_function_released(uint8_t function);
 

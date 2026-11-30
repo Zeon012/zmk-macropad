@@ -481,6 +481,22 @@ static void handle(char *rest) {
         return;
     }
 
+    /* reset <n>: the slot's built-in set again (and no raw codes). */
+    if (!strcmp(verb, "reset")) {
+        int n;
+        if (!parse_int(word(&rest), 0, CONFIG_MACROPAD_IR_SLOTS - 1, &n)) {
+            send_line("err usage: reset <n>");
+            return;
+        }
+        static struct ir_raw_set none;
+        ir_raw_clear(&none);
+        ir_raw_put(n, &none);
+        ir_reset_slot(n);
+        refresh_screen();
+        sendf("ok reset %d", n);
+        return;
+    }
+
     if (!strcmp(verb, "begin")) {
         int n;
         if (!parse_int(word(&rest), 0, CONFIG_MACROPAD_IR_SLOTS - 1, &n)) {

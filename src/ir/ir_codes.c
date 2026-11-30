@@ -10,7 +10,10 @@
  * SPDX-License-Identifier: MIT
  */
 
+#include <stdio.h>
 #include <string.h>
+
+#include <zephyr/init.h>
 
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
@@ -23,7 +26,8 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define SAMSUNG(c) {.proto = IR_PROTO_SAMSUNG32, .addr = 0x07, .cmd = (c)}
 #define SHINCO(c) {.proto = IR_PROTO_NECEXT, .addr = 0xE710, .cmd = (c)}
 
-static struct ir_set sets[CONFIG_MACROPAD_IR_SLOTS] = {
+/* The built-in sets, kept so a slot can be reset to them (ir_reset_slot). */
+static const struct ir_set builtin[CONFIG_MACROPAD_IR_SLOTS] = {
     [0] = {
         .name = "Samsung TV",
         .codes = {
@@ -60,6 +64,15 @@ static struct ir_set sets[CONFIG_MACROPAD_IR_SLOTS] = {
     },
 #endif
 };
+
+static struct ir_set sets[CONFIG_MACROPAD_IR_SLOTS];
+
+/* Before settings load, which overwrites the slots the app has written. */
+static int ir_codes_defaults(void) {
+    memcpy(sets, builtin, sizeof(sets));
+    return 0;
+}
+SYS_INIT(ir_codes_defaults, PRE_KERNEL_1, 0);
 
 static uint8_t active;
 /* Set while something (the TV remote's DVD switch position) pins one set,
@@ -172,6 +185,19 @@ void ir_select_slot(int slot) {
 
 const struct ir_set *ir_set_get(int slot) {
     return (slot >= 0 && slot < CONFIG_MACROPAD_IR_SLOTS) ? &sets[slot] : NULL;
+}
+
+int ir_reset_slot(int slot) {
+    if (slot < 0 || slot >= CONFIG_MACROPAD_IR_SLOTS) {
+        return -EINVAL;
+    }
+    sets[slot] = builtin[slot];
+    if (!sets[slot].name[0]) {
+        snprintf(sets[slot].name, sizeof(sets[slot].name), "Slot %d", slot);
+    }
+    char key[] = "ir/set/0";
+    key[7] = '0' + slot;
+    return settings_delete(key);
 }
 
 int ir_set_put(int slot, const struct ir_set *set) {
