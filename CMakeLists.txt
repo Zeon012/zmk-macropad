@@ -56,3 +56,7 @@ if(CONFIG_TVREMOTE_SCREEN)
     target_include_directories(app PRIVATE include src)
     target_sources(app PRIVATE src/tvremote_screen.c)
 endif()
+
+if(CONFIG_MACROPAD_USB_1200_BOOT)
+    target_sources(app PRIVATE src/macropad_usb_boot.c)
+endif()

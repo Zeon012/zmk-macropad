@@ -14,6 +14,9 @@
 #include <dt-bindings/zmk/ir.h>
 
 #define IR_SET_NAME_LEN 24
+/* Each function in a set can carry the name it had in the loaded remote file (Flipper's "Vol_up", "Netflix", ...),
+ * so the phone app can label keys with it. Empty = use the standard function name. */
+#define IR_FN_NAME_LEN 12
 
 struct ir_code {
     uint8_t proto;
@@ -24,6 +27,7 @@ struct ir_code {
 struct ir_set {
     char name[IR_SET_NAME_LEN];
     struct ir_code codes[IR_FN_COUNT];
+    char fn_names[IR_FN_COUNT][IR_FN_NAME_LEN];
 } __packed;
 
 /* ir_tx.c: queue one frame (or the protocol's usual burst of frames). A repeat

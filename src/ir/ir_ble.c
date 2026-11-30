@@ -11,7 +11,7 @@
  *   ping | nec <addr> <cmd> | nec32 <code> | raw <kHz> <us,us,...> | bootloader
  *   fn <n> (send function n from the code set in use) | select <dvd|video> (the SELECT buttons)
  *   slots | slot <n> | get <n> | clear <n>
- *   begin <n> <name> | code <fn> <proto> <addr> <cmd> | commit | abort
+ *   begin <n> <name> | code <fn> <proto> <addr> <cmd> [button name] | commit | abort
  * Events: "mode <tv|dvd|video> <slot|->" when the mode changes and
  *         "active <n>" when the active slot changes on the remote.
  *
@@ -433,9 +433,10 @@ static void handle(char *rest) {
                 continue;
             }
             /* Back in the byte order the app sent (little-endian bytes). */
-            sendf("code %d %s %02X%02X%02X%02X %02X%02X%02X%02X", f, proto_names[c->proto],
+            sendf("code %d %s %02X%02X%02X%02X %02X%02X%02X%02X %.*s", f, proto_names[c->proto],
                   c->addr & 0xff, (c->addr >> 8) & 0xff, (c->addr >> 16) & 0xff, c->addr >> 24,
-                  c->cmd & 0xff, (c->cmd >> 8) & 0xff, (c->cmd >> 16) & 0xff, c->cmd >> 24);
+                  c->cmd & 0xff, (c->cmd >> 8) & 0xff, (c->cmd >> 16) & 0xff, c->cmd >> 24,
+                  IR_FN_NAME_LEN, set->fn_names[f]);
         }
         send_line("ok get");
         return;
@@ -481,7 +482,7 @@ static void handle(char *rest) {
         uint32_t a, c;
         char *fs = word(&rest), *ps = word(&rest), *as = word(&rest), *cs = word(&rest);
         if (!fs || !ps || !as || !cs) {
-            send_line("err usage: code <fn> <proto> <address bytes> <command bytes>");
+            send_line("err usage: code <fn> <proto> <address bytes> <command bytes> [name]");
             return;
         }
         if (!parse_int(fs, 0, IR_FN_COUNT - 1, &fn)) {
@@ -497,6 +498,12 @@ static void handle(char *rest) {
             return;
         }
         staged.codes[fn] = (struct ir_code){.proto = proto, .addr = a, .cmd = c};
+        /* optional: the rest of the line is the button's name in the remote file */
+        while (*rest == ' ') {
+            rest++;
+        }
+        strncpy(staged.fn_names[fn], rest, IR_FN_NAME_LEN - 1);
+        staged.fn_names[fn][IR_FN_NAME_LEN - 1] = '\0';
         sendf("ok code %d", fn);
         return;
     }

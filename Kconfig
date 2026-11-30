@@ -182,6 +182,14 @@ config MACROPAD_IR_BLE
 
 endif
 
+config MACROPAD_USB_1200_BOOT
+    bool "Restart into the bootloader on a 1200 baud touch of the Studio USB port"
+    depends on USB_CDC_ACM
+    select CDC_ACM_DTE_RATE_CALLBACK_SUPPORT
+    help
+      Opening the ZMK Studio USB serial port at 1200 baud restarts the board into its bootloader, so firmware
+      can be flashed without holding a key at power-up. See src/macropad_usb_boot.c.
+
 config TVREMOTE_MODE_SWITCH
     bool "TV remote: slide switch and SELECT buttons pick the layer"
     select GPIO
