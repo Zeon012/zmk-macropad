@@ -661,6 +661,56 @@ static void handle(char *rest) {
         return;
     }
 
+    /* logopart <n> <byte offset> <hex>: the same picture in pieces, for links with short messages (the app over
+     * ZMK Studio). The pieces go in order from offset 0; the last one saves it. */
+    if (!strcmp(verb, "logopart")) {
+        static uint8_t part[IR_LOGO_BYTES];
+        static int part_slot = -1;
+        static int part_next;
+        int n, off;
+        const char *data = NULL;
+        if (!parse_int(word(&rest), 0, CONFIG_MACROPAD_IR_SLOTS - 1, &n) ||
+            !parse_int(word(&rest), 0, IR_LOGO_BYTES - 1, &off) || !(data = word(&rest))) {
+            send_line("err usage: logopart <n> <offset> <hex>");
+            return;
+        }
+        size_t len = strlen(data);
+        if (len == 0 || len % 2 || off + len / 2 > IR_LOGO_BYTES) {
+            send_line("err logopart: bad length");
+            return;
+        }
+        if (off == 0) {
+            part_slot = n;
+            part_next = 0;
+        }
+        if (n != part_slot || off != part_next) {
+            send_line("err logopart: out of order");
+            return;
+        }
+        for (size_t i = 0; i < len; i += 2) {
+            char pair[3] = {data[i], data[i + 1], 0};
+            if (!isxdigit((unsigned char)pair[0]) || !isxdigit((unsigned char)pair[1])) {
+                send_line("err logo: not hex");
+                return;
+            }
+            part[off + i / 2] = (uint8_t)strtoul(pair, NULL, 16);
+        }
+        part_next = off + len / 2;
+        if (part_next < IR_LOGO_BYTES) {
+            sendf("ok logopart %d", part_next);
+            return;
+        }
+        part_slot = -1;
+        int err = ir_logo_put(n, part);
+        refresh_screen();
+        if (err) {
+            sendf("err logo save %d", err);
+        } else {
+            sendf("ok logo %d", n);
+        }
+        return;
+    }
+
     if (!strcmp(verb, "logos")) {
         for (int i = 0; i < CONFIG_MACROPAD_IR_SLOTS; i++) {
             sendf("logo %d %s", i, ir_logo_get(i) ? "yes" : "no");
