@@ -1,6 +1,6 @@
 /*
  * Sony RMT-V501F TV remote, modes as on the original (src/tvremote_mode.c):
- *   switch TV                         layer 0: infrared, code set 0
+ *   switch TV                         layer 0: infrared, code set 0, 2 or 3 (VCR PLUS cycles)
  *   switch DVD/VIDEO, SELECT VIDEO    layer 1: Bluetooth keyboard and media keys
  *   switch DVD/VIDEO, SELECT DVD      layer 2: infrared like TV, code set 1
  * Hold POWER while putting the batteries in (or plugging USB) for the
@@ -27,7 +27,7 @@
                 &tvsel TVSEL_DVD       // DVD
                 &ir IR_EJECT           // EJECT
                 &tvsel TVSEL_VIDEO     // VIDEO
-                &ir IR_GUIDE           // VCR PLUS
+                &ir IR_SLOT_NEXT       // VCR PLUS
                 &ir IR_POWER           // POWER
                 &ir IR_CH_UP           // CH+
 
@@ -169,7 +169,7 @@
                 &trans                 // DVD
                 &trans                 // EJECT
                 &trans                 // VIDEO
-                &trans                 // VCR PLUS
+                &ir IR_GUIDE           // VCR PLUS
                 &trans                 // POWER
                 &trans                 // CH+
 

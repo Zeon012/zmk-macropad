@@ -3,7 +3,8 @@
  * TV or DVD/VIDEO, and the SELECT DVD / SELECT VIDEO buttons (&tvsel) pick
  * which device the DVD/VIDEO position controls.
  *
- *   switch TV                  base layer, infrared code set 0
+ *   switch TV                  base layer, the active infrared code set (0, 2 or 3;
+ *                              &ir IR_SLOT_NEXT cycles them, skipping 1)
  *   switch DVD/VIDEO + DVD     layer TVREMOTE_LAYER_DVD, infrared code set 1
  *   switch DVD/VIDEO + VIDEO   layer TVREMOTE_LAYER_VIDEO (Bluetooth keyboard)
  *
@@ -88,7 +89,12 @@ static void update(void) {
     set_layer(CONFIG_TVREMOTE_LAYER_VIDEO, m == MODE_VIDEO);
     set_layer(CONFIG_TVREMOTE_LAYER_DVD, m == MODE_DVD);
 #if IS_ENABLED(CONFIG_MACROPAD_IR)
-    ir_lock_slot(m == MODE_TV ? 0 : m == MODE_DVD ? 1 : -1);
+    /* DVD pins set 1; TV sends from the active set, which never rests on 1. */
+    ir_reserve_slot(1);
+    if (m == MODE_TV && ir_active_slot() == 1) {
+        ir_select_slot(0);
+    }
+    ir_lock_slot(m == MODE_DVD ? 1 : -1);
 #endif
     LOG_INF("Remote mode: %s", mode_names[m]);
 }

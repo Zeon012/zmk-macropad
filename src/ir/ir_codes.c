@@ -65,6 +65,8 @@ static uint8_t active;
 /* Set while something (the TV remote's DVD switch position) pins one set,
  * without changing the saved active slot. -1 = not locked. */
 static int8_t locked = -1;
+/* A slot pinned to something else (the TV remote's DVD position): IR_SLOT_NEXT skips it. -1 = none. */
+static int8_t reserved = -1;
 
 static inline const struct ir_set *in_use(void) {
     return &sets[locked >= 0 ? locked : active];
@@ -72,6 +74,18 @@ static inline const struct ir_set *in_use(void) {
 
 void ir_lock_slot(int slot) {
     locked = (slot >= 0 && slot < CONFIG_MACROPAD_IR_SLOTS) ? slot : -1;
+}
+
+void ir_reserve_slot(int slot) {
+    reserved = (slot >= 0 && slot < CONFIG_MACROPAD_IR_SLOTS) ? slot : -1;
+}
+
+int ir_next_slot(void) {
+    int slot = active;
+    do {
+        slot = (slot + 1) % CONFIG_MACROPAD_IR_SLOTS;
+    } while (slot == reserved && slot != active);
+    return slot;
 }
 
 static bool repeatable(uint8_t f) {
@@ -149,6 +163,10 @@ void ir_select_slot(int slot) {
     LOG_INF("IR code set %d: %s", slot, sets[slot].name);
 #if IS_ENABLED(CONFIG_MACROPAD_IR_BLE)
     ir_ble_slot_changed(slot);
+#endif
+#if IS_ENABLED(CONFIG_TVREMOTE_SCREEN)
+    extern void tvremote_screen_refresh(void);
+    tvremote_screen_refresh(); /* the TV position's logo follows the active set */
 #endif
 }
 

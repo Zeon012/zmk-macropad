@@ -20,7 +20,7 @@ static int ir_pressed(struct zmk_behavior_binding *binding,
                       struct zmk_behavior_binding_event event) {
     uint32_t p = binding->param1;
     if (p == IR_SLOT_NEXT) {
-        ir_select_slot((ir_active_slot() + 1) % CONFIG_MACROPAD_IR_SLOTS);
+        ir_select_slot(ir_next_slot());
     } else if (p >= IR_SLOT_0 && p < IR_SLOT_0 + CONFIG_MACROPAD_IR_SLOTS) {
         ir_select_slot(p - IR_SLOT_0);
     } else {

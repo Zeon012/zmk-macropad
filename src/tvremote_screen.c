@@ -111,7 +111,11 @@ static int mode_slot(void) {
     if (st.layer == CONFIG_TVREMOTE_LAYER_VIDEO) {
         return -1;
     }
+#if IS_ENABLED(CONFIG_MACROPAD_IR)
+    return ir_used_slot();
+#else
     return st.layer == CONFIG_TVREMOTE_LAYER_DVD ? 1 : 0;
+#endif
 #else
     return -1;
 #endif

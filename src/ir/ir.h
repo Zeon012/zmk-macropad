@@ -43,6 +43,10 @@ int ir_active_slot(void);
 void ir_select_slot(int slot);
 /* Use this slot regardless of the active one until called with -1. */
 void ir_lock_slot(int slot);
+/* Keep IR_SLOT_NEXT off this slot (-1 = none), e.g. the one another mode pins. */
+void ir_reserve_slot(int slot);
+/* The slot after the active one, skipping the reserved one. */
+int ir_next_slot(void);
 const struct ir_set *ir_set_get(int slot);
 /* The slot the keys send from right now: the locked one if any, else the active one. */
 int ir_used_slot(void);
