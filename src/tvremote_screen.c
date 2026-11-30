@@ -4,7 +4,7 @@
  * (the stock nice!view widget is portrait and shows sideways there).
  *
  *   +------------------------------------------------+
- *   | USB / BT 1 (state)                [####] 87%   |
+ *   | Wired / BT 1 (state)               USB or [AA]  |
  *   |------------------------------------------------|
  *   | TV                                             |  big mode name
  *   | Samsung TV                                     |  code set, or "Keyboard"
@@ -112,7 +112,7 @@ static const char *set_name(void) {
 
 static void output_text(char *buf, size_t len) {
     if (st.endpoint.transport == ZMK_TRANSPORT_USB) {
-        snprintf(buf, len, LV_SYMBOL_USB " USB");
+        snprintf(buf, len, "Wired");
         return;
     }
     const char *state = !st.profile_bonded       ? "pair"
@@ -130,19 +130,22 @@ static void redraw(void) {
     lv_layer_t layer;
     lv_canvas_init_layer(canvas, &layer);
 
-    /* Top row: output on the left, battery on the right. */
+    /* Top row: Bluetooth / wired output on the left, power source on the right. */
     char out[24];
     output_text(out, sizeof(out));
-    draw_text(&layer, 1, 0, 82, &lv_font_montserrat_14, LV_TEXT_ALIGN_LEFT, out);
+    draw_text(&layer, 1, 0, 100, &lv_font_montserrat_14, LV_TEXT_ALIGN_LEFT, out);
 
-    char pct[8];
-    snprintf(pct, sizeof(pct), "%s%u%%", st.usb_powered ? LV_SYMBOL_CHARGE : "", st.battery);
-    draw_text(&layer, 84, 0, 46, &lv_font_montserrat_14, LV_TEXT_ALIGN_RIGHT, pct);
-    /* Battery outline 132..159 with a nub, fill scaled to the level. */
-    draw_rect(&layer, 132, 3, 25, 11, FG);
-    draw_rect(&layer, 133, 4, 23, 9, BG);
-    draw_rect(&layer, 134, 5, (st.battery * 21 + 50) / 100, 7, FG);
-    draw_rect(&layer, 157, 6, 3, 5, FG);
+    if (st.usb_powered) {
+        draw_text(&layer, 100, 0, 59, &lv_font_montserrat_14, LV_TEXT_ALIGN_RIGHT,
+                  LV_SYMBOL_USB " USB");
+    } else {
+        /* An AA cell: outline with a nub on the right and "AA" inside. The
+         * LiPo percentage ZMK reports means nothing for two alkaline AAs. */
+        draw_rect(&layer, 128, 1, 28, 15, FG);
+        draw_rect(&layer, 129, 2, 26, 13, BG);
+        draw_rect(&layer, 156, 5, 3, 7, FG);
+        draw_text(&layer, 129, 0, 26, &lv_font_montserrat_14, LV_TEXT_ALIGN_CENTER, "AA");
+    }
 
     draw_rect(&layer, 0, 17, SCR_W, 1, FG);
 
