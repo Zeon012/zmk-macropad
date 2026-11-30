@@ -10,10 +10,11 @@
  *   | Samsung TV                                     |  code set, or "Keyboard"
  *   +------------------------------------------------+
  *
- * After CONFIG_TVREMOTE_SCREEN_IDLE_S seconds without a key press or mode
- * change it shows the idle picture instead: the code set's logo if the app
+ * Normally it shows the mode's picture: the code set's logo if the app
  * uploaded one (ir_logo.c), else the code set's name big, or a keyboard in the
- * VIDEO (Bluetooth) mode. The next key press brings the status back.
+ * VIDEO (Bluetooth) mode. The DISPLAY button (CONFIG_TVREMOTE_SCREEN_INFO_KEY)
+ * brings up the status above for CONFIG_TVREMOTE_SCREEN_INFO_S seconds;
+ * pressing it again puts the picture back sooner.
  *
  * Everything is drawn on one canvas, so CONFIG_TVREMOTE_SCREEN_FLIP can turn
  * the finished picture 180 degrees if the panel sits upside down.
@@ -72,8 +73,8 @@ static struct {
     zmk_keymap_layer_index_t layer;
 } st;
 
-/* True while the idle picture is up. Set and cleared on the display work queue. */
-static bool idle_shown;
+/* True while the status (info) screen is up instead of the picture. Changed on the display work queue. */
+static bool info_up;
 
 /* ---- drawing helpers ---- */
 
@@ -195,7 +196,7 @@ static void redraw(void) {
     lv_layer_t layer;
     lv_canvas_init_layer(canvas, &layer);
 
-    if (idle_shown) {
+    if (!info_up) {
         const uint8_t *logo = draw_idle(&layer);
         lv_canvas_finish_layer(canvas, &layer);
         if (logo) {
@@ -240,38 +241,31 @@ done:
     lv_obj_invalidate(canvas);
 }
 
-/* ---- idle picture: shown after a quiet spell, gone at the next key press ---- */
+/* ---- DISPLAY button: status for a few seconds, then the picture again ---- */
 
-static void idle_show(struct k_work *work) {
-    idle_shown = true;
+static void info_hide(struct k_work *work) {
+    info_up = false;
     redraw();
 }
 
-static void idle_hide(struct k_work *work) {
-    if (idle_shown) {
-        idle_shown = false;
-        redraw();
+static K_WORK_DELAYABLE_DEFINE(info_timeout, info_hide);
+
+static void info_toggle(struct k_work *work) {
+    info_up = !info_up;
+    if (info_up) {
+        k_work_reschedule_for_queue(zmk_display_work_q(), &info_timeout, K_SECONDS(CONFIG_TVREMOTE_SCREEN_INFO_S));
+    } else {
+        k_work_cancel_delayable(&info_timeout);
     }
+    redraw();
 }
 
-static K_WORK_DELAYABLE_DEFINE(idle_work, idle_show);
-static K_WORK_DEFINE(wake_work, idle_hide);
-
-/* Any key press or mode change: back to the status screen, and start the quiet spell again. */
-static void idle_restart(void) {
-    if (!zmk_display_is_initialized()) {
-        return;
-    }
-    k_work_submit_to_queue(zmk_display_work_q(), &wake_work);
-    if (CONFIG_TVREMOTE_SCREEN_IDLE_S > 0) {
-        k_work_reschedule_for_queue(zmk_display_work_q(), &idle_work, K_SECONDS(CONFIG_TVREMOTE_SCREEN_IDLE_S));
-    }
-}
+static K_WORK_DEFINE(info_toggle_work, info_toggle);
 
 static int tvscreen_activity_listener(const zmk_event_t *eh) {
     const struct zmk_position_state_changed *ev = as_zmk_position_state_changed(eh);
-    if (ev && ev->state) {
-        idle_restart();
+    if (ev && ev->state && ev->position == CONFIG_TVREMOTE_SCREEN_INFO_KEY && zmk_display_is_initialized()) {
+        k_work_submit_to_queue(zmk_display_work_q(), &info_toggle_work);
     }
     return ZMK_EV_EVENT_BUBBLE;
 }
@@ -348,12 +342,8 @@ struct layer_state {
 };
 
 static void layer_cb(struct layer_state s) {
-    bool changed = s.index != st.layer;
     st.layer = s.index;
     redraw();
-    if (changed) {
-        idle_restart();
-    }
 }
 
 static struct layer_state layer_get(const zmk_event_t *eh) {
@@ -382,8 +372,5 @@ lv_obj_t *zmk_display_status_screen(void) {
     tvscreen_battery_init();
     tvscreen_output_init();
     tvscreen_layer_init();
-    if (CONFIG_TVREMOTE_SCREEN_IDLE_S > 0) {
-        k_work_schedule_for_queue(zmk_display_work_q(), &idle_work, K_SECONDS(CONFIG_TVREMOTE_SCREEN_IDLE_S));
-    }
     return screen;
 }
