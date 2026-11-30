@@ -51,6 +51,12 @@ static struct ir_set sets[CONFIG_MACROPAD_IR_SLOTS] = {
             [IR_VOL_UP] = SHINCO(0x15), [IR_VOL_DN] = SHINCO(0x0D), [IR_MODE] = SHINCO(0x14),
             [IR_FAN] = SHINCO(0x16), [IR_SLEEP] = SHINCO(0x0A), [IR_INFO] = SHINCO(0x04),
         },
+        /* What the AC's own buttons say (ac-remote/README.md), so the app labels the DVD keys with them. */
+        .fn_names = {
+            [IR_POWER] = "Power", [IR_TEMP_UP] = "Temp +", [IR_TEMP_DN] = "Temp -", [IR_VOL_UP] = "Temp +",
+            [IR_VOL_DN] = "Temp -", [IR_MODE] = "Cool", [IR_FAN] = "Fan high", [IR_SLEEP] = "Sleep",
+            [IR_INFO] = "C / F",
+        },
     },
 #endif
 };
