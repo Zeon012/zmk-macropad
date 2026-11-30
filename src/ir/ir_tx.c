@@ -41,6 +41,12 @@ static bool rc_toggle;
 static uint16_t raw_us[IR_RAW_MAX];
 static size_t raw_count;
 static uint32_t raw_hz;
+/* Long raw recordings (several frames, e.g. Sharp's 4 frames over 226 ms) don't fit the period buffer
+ * as a whole: they are played a piece at a time, split at spaces longer than RAW_SPLIT_US, and the
+ * space itself is waited out by the work item instead of being filled with periods. */
+#define RAW_SPLIT_US 10000
+static size_t raw_pos;     /* first duration of the next piece (even index = mark) */
+static uint32_t raw_gap_us; /* the space after the piece just built */
 
 static struct ir_code pending;
 static bool pending_repeat;
@@ -179,8 +185,17 @@ static bool build(const struct ir_code *c) {
         break;
     case IR_PROTO_RAW:
         begin(raw_hz);
-        for (size_t i = 0; i < raw_count; i++) {
+        raw_gap_us = 0;
+        for (size_t i = raw_pos; i < raw_count; i++) {
+            if ((i & 1) && raw_us[i] > RAW_SPLIT_US && i + 1 < raw_count) {
+                raw_gap_us = raw_us[i];
+                raw_pos = i + 1;
+                break;
+            }
             emit(!(i & 1), raw_us[i]);
+        }
+        if (!raw_gap_us) {
+            raw_pos = raw_count;
         }
         break;
     default:
@@ -214,6 +229,10 @@ static void tx_work_handler(struct k_work *work) {
         .end_delay = 0,
     };
     nrfx_pwm_simple_playback(&pwm, &seq, 1, NRFX_PWM_FLAG_STOP);
+    if (pending.proto == IR_PROTO_RAW && raw_pos < raw_count) {
+        /* The next piece starts after this one (frame_us, less the 1 ms rest space) and the gap. */
+        k_work_reschedule(&tx_work, K_USEC(frame_us - 1000 + raw_gap_us));
+    }
 }
 
 int ir_tx_send(const struct ir_code *code, bool repeat) {
@@ -239,6 +258,7 @@ int ir_tx_send_raw(uint32_t khz, const uint16_t *us, size_t count) {
     }
     memcpy(raw_us, us, count * sizeof(us[0]));
     raw_count = count;
+    raw_pos = 0;
     raw_hz = khz * 1000;
     pending = (struct ir_code){.proto = IR_PROTO_RAW};
     pending_repeat = false;
