@@ -90,7 +90,23 @@ BT_GATT_SERVICE_DEFINE(ir_nus, BT_GATT_PRIMARY_SERVICE(&nus_svc),
 
 #define TX_ATTR (&ir_nus.attrs[3])
 
+/* While set, replies go here instead of to the phone (ir_text_command, for the Studio link). */
+static char *capture;
+static size_t capture_len, capture_cap;
+/* One command at a time, whichever link it came from. */
+static K_MUTEX_DEFINE(handle_lock);
+
 static void send_line(const char *text) {
+    if (capture) {
+        size_t len = strlen(text);
+        if (capture_len + len + 1 < capture_cap) {
+            memcpy(capture + capture_len, text, len);
+            capture_len += len;
+            capture[capture_len++] = '\n';
+            capture[capture_len] = '\0';
+        }
+        return;
+    }
     if (!client || !notify_on) {
         return;
     }
@@ -597,8 +613,27 @@ static void handle(char *rest) {
 }
 
 static void line_work_handler(struct k_work *work) {
+    k_mutex_lock(&handle_lock, K_FOREVER);
     handle(line);
+    k_mutex_unlock(&handle_lock);
     atomic_set(&line_busy, 0);
+}
+
+/* Runs one text command (same as over the phone link) and returns its reply lines in out. */
+size_t ir_text_command(char *cmd, char *out, size_t cap) {
+    if (cap == 0) {
+        return 0;
+    }
+    k_mutex_lock(&handle_lock, K_FOREVER);
+    out[0] = '\0';
+    capture = out;
+    capture_len = 0;
+    capture_cap = cap;
+    handle(cmd);
+    capture = NULL;
+    size_t len = capture_len;
+    k_mutex_unlock(&handle_lock);
+    return len;
 }
 
 /* ---- events to the phone ---- */

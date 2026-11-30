@@ -56,4 +56,7 @@ void ir_function_released(uint8_t function);
 #define IR_LOGO_H 68
 #define IR_LOGO_BYTES (IR_LOGO_W / 8 * IR_LOGO_H)
 const uint8_t *ir_logo_get(int slot);
+
+/* ir_ble.c: run one text command from APP-PROTOCOL.md; its reply lines go into out. */
+size_t ir_text_command(char *cmd, char *out, size_t cap);
 int ir_logo_put(int slot, const uint8_t *bits);
