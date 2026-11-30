@@ -227,6 +227,14 @@ config TVREMOTE_SCREEN
       screen: mode name, code set, output and battery. Set
       NICE_VIEW_WIDGET_STATUS=n alongside it. See src/tvremote_screen.c.
 
+config TVREMOTE_SCREEN_IDLE_S
+    int "Seconds without a key press before the TV remote screen shows the code set's logo"
+    depends on TVREMOTE_SCREEN
+    default 10
+    help
+      0 = never. The logo is uploaded by the app (logo command, src/ir/ir_logo.c); without one the
+      screen shows the code set's name, or a keyboard in the Bluetooth mode.
+
 config TVREMOTE_SCREEN_FLIP
     bool "Turn the TV remote screen 180 degrees"
     depends on TVREMOTE_SCREEN

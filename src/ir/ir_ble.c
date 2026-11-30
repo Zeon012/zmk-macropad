@@ -12,6 +12,7 @@
  *   fn <n> (send function n from the code set in use) | select <dvd|video> (the SELECT buttons)
  *   slots | slot <n> | get <n> | clear <n>
  *   begin <n> <name> | code <fn> <proto> <addr> <cmd> [button name] | commit | abort
+ *   logo <n> <2720 hex digits>|clear (picture shown when idle) | logos
  * Events: "mode <tv|dvd|video> <slot|->" when the mode changes and
  *         "active <n>" when the active slot changes on the remote.
  *
@@ -526,6 +527,51 @@ static void handle(char *rest) {
         }
         refresh_screen();
         sendf("ok commit %d", n);
+        return;
+    }
+
+    /* logo <n> <hex>: the slot's 160 x 68 1-bit picture (ir.h), 2720 hex digits. logo <n> clear removes it. */
+    if (!strcmp(verb, "logo")) {
+        int n;
+        const char *data = NULL;
+        if (!parse_int(word(&rest), 0, CONFIG_MACROPAD_IR_SLOTS - 1, &n) || !(data = word(&rest))) {
+            send_line("err usage: logo <n> <hex>|clear");
+            return;
+        }
+        if (!strcmp(data, "clear")) {
+            ir_logo_put(n, NULL);
+            refresh_screen();
+            sendf("ok logo %d", n);
+            return;
+        }
+        static uint8_t bits[IR_LOGO_BYTES];
+        if (strlen(data) != 2 * IR_LOGO_BYTES) {
+            sendf("err logo needs %d hex digits", 2 * IR_LOGO_BYTES);
+            return;
+        }
+        for (int i = 0; i < IR_LOGO_BYTES; i++) {
+            char pair[3] = {data[2 * i], data[2 * i + 1], 0};
+            if (!isxdigit((unsigned char)pair[0]) || !isxdigit((unsigned char)pair[1])) {
+                send_line("err logo: not hex");
+                return;
+            }
+            bits[i] = (uint8_t)strtoul(pair, NULL, 16);
+        }
+        int err = ir_logo_put(n, bits);
+        refresh_screen();
+        if (err) {
+            sendf("err logo save %d", err);
+        } else {
+            sendf("ok logo %d", n);
+        }
+        return;
+    }
+
+    if (!strcmp(verb, "logos")) {
+        for (int i = 0; i < CONFIG_MACROPAD_IR_SLOTS; i++) {
+            sendf("logo %d %s", i, ir_logo_get(i) ? "yes" : "no");
+        }
+        send_line("ok logos");
         return;
     }
 

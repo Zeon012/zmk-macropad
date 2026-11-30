@@ -49,3 +49,11 @@ int ir_used_slot(void);
 int ir_set_put(int slot, const struct ir_set *set);
 void ir_function_pressed(uint8_t function);
 void ir_function_released(uint8_t function);
+
+/* ir_logo.c: one 1-bit picture per slot (the nice!view's 160 x 68, MSB = left,
+ * 1 = black), uploaded by the app and kept in settings. NULL = none. */
+#define IR_LOGO_W 160
+#define IR_LOGO_H 68
+#define IR_LOGO_BYTES (IR_LOGO_W / 8 * IR_LOGO_H)
+const uint8_t *ir_logo_get(int slot);
+int ir_logo_put(int slot, const uint8_t *bits);
