@@ -172,6 +172,14 @@ config MACROPAD_IR_REPEAT_MS
     int "Interval between repeats while held"
     default 110
 
+config MACROPAD_IR_BLE
+    bool "IR Remote app link over Bluetooth (Nordic UART service)"
+    depends on ZMK_BLE
+    select ZMK_LOW_PRIORITY_WORK_QUEUE
+    help
+      Text protocol from bt-remote/APP-PROTOCOL.md: send codes, list and
+      write code-set slots, mode events. Writes need a bonded, encrypted link.
+
 endif
 
 config TVREMOTE_MODE_SWITCH

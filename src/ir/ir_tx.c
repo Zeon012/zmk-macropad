@@ -7,6 +7,8 @@
  * SPDX-License-Identifier: MIT
  */
 
+#include <string.h>
+
 #include <zephyr/devicetree.h>
 #include <zephyr/init.h>
 #include <zephyr/kernel.h>
@@ -34,6 +36,11 @@ static uint16_t mark_value;
 static uint32_t frame_us;
 static bool overflow;
 static bool rc_toggle;
+
+#define IR_PROTO_RAW 0xff /* internal: pending frame is raw_us[] */
+static uint16_t raw_us[IR_RAW_MAX];
+static size_t raw_count;
+static uint32_t raw_hz;
 
 static struct ir_code pending;
 static bool pending_repeat;
@@ -170,6 +177,12 @@ static bool build(const struct ir_code *c) {
         begin(36000);
         rc6_frame(c->addr, c->cmd);
         break;
+    case IR_PROTO_RAW:
+        begin(raw_hz);
+        for (size_t i = 0; i < raw_count; i++) {
+            emit(!(i & 1), raw_us[i]);
+        }
+        break;
     default:
         return false;
     }
@@ -209,6 +222,26 @@ int ir_tx_send(const struct ir_code *code, bool repeat) {
     }
     pending = *code;
     pending_repeat = repeat;
+    k_work_reschedule(&tx_work, K_NO_WAIT);
+    return 0;
+}
+
+int ir_tx_send_raw(uint32_t khz, const uint16_t *us, size_t count) {
+    if (khz < 20 || khz > 60 || count == 0 || count > IR_RAW_MAX) {
+        return -EINVAL;
+    }
+    /* Wait for a frame that is still playing, so its buffer isn't rewritten
+     * under it (at most one long frame, well under a second). */
+    for (int i = 0; i < 200 && (k_work_delayable_is_pending(&tx_work) ||
+                                !nrfx_pwm_stopped_check(&pwm));
+         i++) {
+        k_msleep(5);
+    }
+    memcpy(raw_us, us, count * sizeof(us[0]));
+    raw_count = count;
+    raw_hz = khz * 1000;
+    pending = (struct ir_code){.proto = IR_PROTO_RAW};
+    pending_repeat = false;
     k_work_reschedule(&tx_work, K_NO_WAIT);
     return 0;
 }

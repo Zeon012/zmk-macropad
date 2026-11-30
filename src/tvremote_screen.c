@@ -243,6 +243,13 @@ static struct layer_state layer_get(const zmk_event_t *eh) {
 ZMK_DISPLAY_WIDGET_LISTENER(tvscreen_layer, struct layer_state, layer_cb, layer_get)
 ZMK_SUBSCRIPTION(tvscreen_layer, zmk_layer_state_changed);
 
+/* Redraw after a code set is renamed or replaced (ir_ble.c). */
+void tvremote_screen_refresh(void) {
+    if (zmk_display_is_initialized()) {
+        k_work_submit_to_queue(zmk_display_work_q(), &tvscreen_layer_work);
+    }
+}
+
 /* ZMK calls this once the display is up (CONFIG_ZMK_DISPLAY_STATUS_SCREEN_CUSTOM). */
 lv_obj_t *zmk_display_status_screen(void) {
     lv_obj_t *screen = lv_obj_create(NULL);

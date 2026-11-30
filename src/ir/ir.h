@@ -29,6 +29,10 @@ struct ir_set {
 /* ir_tx.c: queue one frame (or the protocol's usual burst of frames). A repeat
  * keeps the RC5/RC6 toggle bit, so the device treats it as the same press. */
 int ir_tx_send(const struct ir_code *code, bool repeat);
+/* Send mark/space durations in microseconds (mark first) on a kHz carrier. The
+ * timings are copied, so the caller's buffer can be reused at once. */
+#define IR_RAW_MAX 1024
+int ir_tx_send_raw(uint32_t khz, const uint16_t *us, size_t count);
 
 /* ir_codes.c */
 int ir_active_slot(void);
@@ -36,6 +40,8 @@ void ir_select_slot(int slot);
 /* Use this slot regardless of the active one until called with -1. */
 void ir_lock_slot(int slot);
 const struct ir_set *ir_set_get(int slot);
+/* The slot the keys send from right now: the locked one if any, else the active one. */
+int ir_used_slot(void);
 int ir_set_put(int slot, const struct ir_set *set);
 void ir_function_pressed(uint8_t function);
 void ir_function_released(uint8_t function);

@@ -118,6 +118,12 @@ void ir_function_released(uint8_t f) {
 
 int ir_active_slot(void) { return active; }
 
+int ir_used_slot(void) { return locked >= 0 ? locked : active; }
+
+#if IS_ENABLED(CONFIG_MACROPAD_IR_BLE)
+void ir_ble_slot_changed(int slot);
+#endif
+
 void ir_select_slot(int slot) {
     if (slot < 0 || slot >= CONFIG_MACROPAD_IR_SLOTS || slot == active) {
         return;
@@ -125,6 +131,9 @@ void ir_select_slot(int slot) {
     active = slot;
     settings_save_one("ir/active", &active, sizeof(active));
     LOG_INF("IR code set %d: %s", slot, sets[slot].name);
+#if IS_ENABLED(CONFIG_MACROPAD_IR_BLE)
+    ir_ble_slot_changed(slot);
+#endif
 }
 
 const struct ir_set *ir_set_get(int slot) {

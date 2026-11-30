@@ -42,6 +42,9 @@ if(CONFIG_MACROPAD_IR)
         src/ir/ir_codes.c
         src/ir/behavior_ir.c
     )
+    if(CONFIG_MACROPAD_IR_BLE)
+        target_sources(app PRIVATE src/ir/ir_ble.c)
+    endif()
 endif()
 
 if(CONFIG_TVREMOTE_MODE_SWITCH)
